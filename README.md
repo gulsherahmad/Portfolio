@@ -16,3 +16,4 @@ Static site built with Astro. The home page is a 3D mountain (three.js): scroll 
 
 ## Deploy
 Published with GitHub Pages: every push to `main` rebuilds the site (`.github/workflows/deploy.yml`).
+The site is served from `/Portfolio/`, so wrap new internal links in `to()` from `src/data/to.ts`.

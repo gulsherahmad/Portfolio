@@ -2,7 +2,7 @@
 export const site = {
   name: 'Gulsher',
   role: 'Designer and creative developer',
-  url: 'https://gulsherahmad.github.io',
+  url: 'https://gulsherahmad.github.io/Portfolio/',
   email: 'hello@example.com', // placeholder
   description: 'Gulsher is an independent designer and creative developer building identities and websites with care for type, motion and detail.',
   statement: 'I design identities and websites, then build them myself. Walk down the mountain to see the work.',

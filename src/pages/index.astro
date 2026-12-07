@@ -1,4 +1,5 @@
 ---
+import { to } from '../data/to';
 import Base from '../layouts/Base.astro';
 import Mountain from '../components/Mountain.astro';
 import Cover from '../components/Cover.astro';
@@ -30,7 +31,7 @@ const n = projects.length;
               <h2>{p.title}</h2>
               <p class="mono">{p.kind}, {p.year}{p.placeholder && ' · sample project'}</p>
               <p>{p.summary}</p>
-              <a class="btn" href={`/work/${p.slug}/`}>Look inside<span class="sr-only"> {p.title}</span></a>
+              <a class="btn" href={to(`/work/${p.slug}/`)}>Look inside<span class="sr-only"> {p.title}</span></a>
             </article>
           </div>
         </section>

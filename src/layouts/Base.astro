@@ -1,4 +1,5 @@
 ---
+import { to } from '../data/to';
 import { ClientRouter } from 'astro:transitions';
 import { site } from '../data/site';
 import Loader from '../components/Loader.astro';
@@ -10,7 +11,7 @@ interface Props { title?: string; description?: string; noindex?: boolean; loade
 const { title, description = site.description, noindex = false, loader = true, footer = true, section } = Astro.props;
 const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.role}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
-const ogImage = new URL('/og.png', Astro.site ?? site.url).href;
+const ogImage = new URL(to('/og.png'), Astro.site ?? site.url).href;
 const jsonLd = {
   '@context': 'https://schema.org', '@type': 'Person', name: site.name, jobTitle: site.role, url: site.url,
   ...(site.socials.length ? { sameAs: site.socials.map((s) => s.href) } : {}),
@@ -26,8 +27,8 @@ const jsonLd = {
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#8fbfe3" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" href={to('/favicon.svg')} type="image/svg+xml" />
+    <link rel="sitemap" href={to('/sitemap-index.xml')} />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -35,7 +36,7 @@ const jsonLd = {
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-    <link rel="preload" href="/fonts/archivo-100_900-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={to('/fonts/archivo-100_900-normal.woff2')} as="font" type="font/woff2" crossorigin />
     <script is:inline>
       document.documentElement.classList.add('js');
       // The loader plays once per visit.
@@ -55,10 +56,10 @@ const jsonLd = {
     <div id="scene" transition:persist="scene" aria-hidden="true"></div>
     {loader && <Loader />}
     <header class="top">
-      <a class="brand" href="/">{site.name}</a>
+      <a class="brand" href={to('/')}>{site.name}</a>
       <nav aria-label="Main">
-        <a class="navlink" href="/#work" aria-current={section === 'work' ? 'page' : undefined}>Work</a>
-        <a class="navlink" href="/about/" aria-current={section === 'about' ? 'page' : undefined}>About</a>
+        <a class="navlink" href={to('/#work')} aria-current={section === 'work' ? 'page' : undefined}>Work</a>
+        <a class="navlink" href={to('/about/')} aria-current={section === 'about' ? 'page' : undefined}>About</a>
         <a class="navlink" href="#contact">Contact</a>
       </nav>
     </header>
@@ -69,7 +70,7 @@ const jsonLd = {
       <footer id="contact" class="foot" data-layer="content">
         <h2>Have something that needs designing and building?</h2>
         <a class="btn" href={`mailto:${site.email}`}>{site.email}</a>
-        <p class="foot__row"><span>© 2026 {site.name}</span>{site.socials.map((x) => <a href={x.href}>{x.label}</a>)}<a href="/">Back to the mountain</a></p>
+        <p class="foot__row"><span>© 2026 {site.name}</span>{site.socials.map((x) => <a href={x.href}>{x.label}</a>)}<a href={to('/')}>Back to the mountain</a></p>
       </footer>
     )}
     <script>
