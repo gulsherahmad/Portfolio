@@ -8,6 +8,7 @@ export const site = {
   statement: 'Creating stuff. Walk down the mountain to see what I do.',
   socials: [
     { label: 'GitHub', href: 'https://github.com/gulsherahmad' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/gulsherahmadkazi/' },
     { label: 'Instagram', href: 'https://instagram.com/thegulsher' },
   ],
 };
