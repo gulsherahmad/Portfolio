@@ -1,0 +1,81 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { site } from '../data/site';
+import Loader from '../components/Loader.astro';
+import '../styles/tokens.css';
+import '../styles/engine.css';
+import '../styles/site.css';
+
+interface Props { title?: string; description?: string; noindex?: boolean; loader?: boolean; footer?: boolean; section?: 'work' | 'about' }
+const { title, description = site.description, noindex = false, loader = true, footer = true, section } = Astro.props;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.name} | ${site.role}`;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+const ogImage = new URL('/og.png', Astro.site ?? site.url).href;
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'Person', name: site.name, jobTitle: site.role, url: site.url,
+  ...(site.socials.length ? { sameAs: site.socials.map((s) => s.href) } : {}),
+};
+---
+<!doctype html>
+<html lang="en" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#8fbfe3" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <link rel="preload" href="/fonts/archivo-100_900-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // The loader plays once per visit.
+      try {
+        if (sessionStorage.getItem('proofed')) document.documentElement.classList.add('seen');
+        sessionStorage.setItem('proofed', '1');
+      } catch (e) {}
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div id="curtain" transition:persist="curtain" aria-hidden="true">
+      <div class="ridge ridge--far"></div><div class="ridge ridge--mid"></div><div class="curtain__panel ridge ridge--near"></div>
+    </div>
+    <div id="scene" transition:persist="scene" aria-hidden="true"></div>
+    {loader && <Loader />}
+    <header class="top">
+      <a class="brand" href="/">{site.name}</a>
+      <nav aria-label="Main">
+        <a class="navlink" href="/#work" aria-current={section === 'work' ? 'page' : undefined}>Work</a>
+        <a class="navlink" href="/about/" aria-current={section === 'about' ? 'page' : undefined}>About</a>
+        <a class="navlink" href="#contact">Contact</a>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    {footer && (
+      <footer id="contact" class="foot" data-layer="content">
+        <h2>Have something that needs designing and building?</h2>
+        <a class="btn" href={`mailto:${site.email}`}>{site.email}</a>
+        <p class="foot__row"><span>© 2026 {site.name}</span>{site.socials.map((x) => <a href={x.href}>{x.label}</a>)}<a href="/">Back to the mountain</a></p>
+      </footer>
+    )}
+    <script>
+      import { start } from '../engine/astro';
+      import { setupMotion } from '../motion/setup';
+      start(setupMotion);
+    </script>
+  </body>
+</html>

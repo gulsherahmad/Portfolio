@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { services } from '../data/site';
+const steps = [
+  ['Listen', 'We talk about who the thing is for and what it has to do. You get a one-page brief back, in plain words.'],
+  ['Map', 'You see real type and real content early, in the browser, while changing your mind is still cheap.'],
+  ['Walk', 'Design and code move together: spacing, states, phone layouts, keyboard use and loading speed.'],
+  ['Arrive', 'The site goes live with notes on how to edit it, so you are not stuck waiting for me.'],
+];
+---
+<Base section="about" title="About" description="How Gulsher works: a short brief, early proofs in the browser, careful finishing and a clean handover.">
+  <section class="about">
+    <h1>About</h1>
+    <p class="about__lead">I’m Gulsher, an independent designer and creative developer. A good project is like a good hike: agree where you are going, check the map often and leave the place tidy behind you.</p>
+  </section>
+  <section class="steps" aria-labelledby="steps-h">
+    <h2 id="steps-h">How a project runs</h2>
+    <ol>{steps.map(([name, text]) => (<li data-reveal="up"><h3>{name}</h3><p>{text}</p></li>))}</ol>
+  </section>
+  <section class="services" aria-labelledby="svc-h">
+    <h2 id="svc-h">What I take on</h2>
+    <dl>{services.map((s) => (<div><dt>{s.name}</dt><dd>{s.text}</dd></div>))}</dl>
+  </section>
+</Base>

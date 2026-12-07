@@ -1,0 +1,19 @@
+---
+// Illustrated ridge scene for a project, in its own colour.
+interface Props { seed: number; color: string; label?: string }
+const { seed, color, label } = Astro.props;
+const peaks = [220, 520, 380][seed % 3];
+---
+<div class="cover" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+  <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <rect width="800" height="450" fill={color} />
+    <circle cx={800 - peaks} cy="120" r="52" fill="#fff3df" />
+    <path d={`M0 340 L${peaks - 190} 230 L${peaks} 110 L${peaks + 160} 260 L800 200 V450 H0Z`} fill="#14251f" opacity="0.28" />
+    <path d={`M${peaks - 52} 144 L${peaks} 110 L${peaks + 44} 151 L${peaks + 12} 140 L${peaks - 8} 158Z`} fill="#fff" />
+    <path d="M0 380 Q200 290 420 372 T800 330 V450 H0Z" fill="#2f5d43" />
+    {[60, 108, 150, 612, 668, 716].map((x, i) => (
+      <path d={`M${x} ${398 - (i % 3) * 14} l20 -${58 + (i % 2) * 22} l20 ${58 + (i % 2) * 22}Z`} fill="#1f3d31" />
+    ))}
+    <path d="M330 450 Q420 410 360 392 T430 366" fill="none" stroke="#f1d7a6" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 18" />
+  </svg>
+</div>

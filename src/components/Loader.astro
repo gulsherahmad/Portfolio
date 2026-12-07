@@ -1,0 +1,8 @@
+---
+import { site } from '../data/site';
+---
+<div id="loader" role="status" aria-label="Loading">
+  <p class="loader__name" data-loader-out aria-hidden="true">{site.name}</p>
+  <p class="loader__row" data-loader-out><span>Setting up camp</span><span class="loader__count" data-loader-count>0%</span></p>
+  <div class="loader__bar" data-loader-bar></div>
+</div>

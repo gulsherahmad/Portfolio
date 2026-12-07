@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import Cover from '../../components/Cover.astro';
+import { projects } from '../../data/site';
+
+export function getStaticPaths() {
+  return projects.map((p, i) => ({ params: { slug: p.slug }, props: { p, next: projects[(i + 1) % projects.length] } }));
+}
+const { p, next } = Astro.props;
+---
+<Base title={p.title} description={p.summary} section="work">
+  <article class="case">
+    <header class="case__head">
+      <p class="back"><a href={`/#stop-${p.slug}`}>Back to the trail</a></p>
+      <h1>{p.title}</h1>
+      <p class="case__sum">{p.summary}</p>
+      <dl class="case__facts mono">
+        <div><dt>Type</dt><dd>{p.kind}</dd></div>
+        <div><dt>Year</dt><dd>{p.year}</dd></div>
+        <div><dt>Role</dt><dd>{p.scope.join(', ')}</dd></div>
+      </dl>
+      {p.placeholder && <p class="note">Sample project. It is invented to show the layout and is not client work.</p>}
+    </header>
+    <div class="case__cover"><Cover seed={p.seed} color={p.color} label={`Illustrated mountain scene for ${p.title}`} /></div>
+    <div class="case__text">
+      <section><h2>The problem</h2><p>{p.problem}</p></section>
+      <section><h2>The idea</h2><p>{p.idea}</p></section>
+      <section><h2>The outcome</h2><p>{p.outcome}</p></section>
+    </div>
+    <a class="case__next" href={`/work/${next.slug}/`}><span class="mono">Next stop</span><span class="case__nextname">{next.title}</span></a>
+  </article>
+</Base>

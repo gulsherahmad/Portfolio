@@ -1,0 +1,71 @@
+---
+import Base from '../layouts/Base.astro';
+import Mountain from '../components/Mountain.astro';
+import Cover from '../components/Cover.astro';
+import { site, projects } from '../data/site';
+const n = projects.length;
+---
+<Base footer={false}>
+  <div id="journey">
+    <section id="summit" class="leg leg--summit" data-leg>
+      <div class="stage">
+        <Mountain variant="summit" />
+        <div class="panel panel--intro">
+          <p class="where">Summit camp</p>
+          <h1 id="summit-title" tabindex="-1">{site.name}</h1>
+          <p class="role">{site.role}</p>
+          <p>{site.statement}</p>
+          <a class="btn" href="#work">Start the hike</a>
+        </div>
+      </div>
+    </section>
+
+    <div id="work">
+      {projects.map((p, i) => (
+        <section id={`stop-${p.slug}`} class="leg leg--stop" data-leg data-title={p.title} data-kind={`${p.kind}, ${p.year}`} data-color={p.color}>
+          <div class="stage">
+            <article class="panel">
+              <p class="where">Stop {i + 1} of {n}</p>
+              <Cover seed={p.seed} color={p.color} />
+              <h2>{p.title}</h2>
+              <p class="mono">{p.kind}, {p.year}{p.placeholder && ' · sample project'}</p>
+              <p>{p.summary}</p>
+              <a class="btn" href={`/work/${p.slug}/`}>Look inside<span class="sr-only"> {p.title}</span></a>
+            </article>
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <section id="contact" class="leg leg--base" data-leg>
+      <div class="stage">
+        <Mountain variant="base" />
+        <div class="panel panel--base">
+          <p class="where">Base camp</p>
+          <h2>You made it down.</h2>
+          <p>Take the car to get in touch, or the balloon back to the top.</p>
+          <p class="mail"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+          <p class="small">© 2026 {site.name}{site.socials.map((s) => <a href={s.href}>{s.label}</a>)}</p>
+        </div>
+        <button type="button" class="spot" data-spot="car">Contact me</button>
+        <button type="button" class="spot" data-spot="balloon">Fly back to the top</button>
+      </div>
+    </section>
+  </div>
+
+  <nav class="trailmap" aria-label="Trail">
+    <ol>
+      <li><a href="#summit"><span>Summit</span></a></li>
+      {projects.map((p) => (<li><a href={`#stop-${p.slug}`}><span>{p.title}</span></a></li>))}
+      <li><a href="#contact"><span>Base camp</span></a></li>
+    </ol>
+  </nav>
+
+  <dialog id="contact-dialog" aria-labelledby="contact-h">
+    <h2 id="contact-h">Get in touch</h2>
+    <p>Tell me what you are making and when you need it.</p>
+    <p class="mail"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+    {site.socials.map((s) => <p><a href={s.href}>{s.label}</a></p>)}
+    <form method="dialog"><button class="btn">Close</button></form>
+  </dialog>
+</Base>

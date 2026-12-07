@@ -1,0 +1,27 @@
+---
+// The still picture used when the 3D view is off: reduced motion, no WebGL, or no script.
+interface Props { variant: 'summit' | 'base' }
+const { variant } = Astro.props;
+---
+<svg class="still" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  {variant === 'summit' ? (
+    <>
+      <path d="M0 800 L180 560 L330 650 L520 420 L700 600 L1200 360 V800Z" fill="#9db6c4" />
+      <path d="M330 800 L700 380 L770 352 L900 352 L965 382 L1200 640 V800Z" fill="#6d9350" />
+      <path d="M700 380 L770 352 L900 352 L965 382 L900 372 L780 374Z" fill="#8fae5c" />
+      <path d="M780 360 L812 306 L846 360Z" fill="#e0662b" /><path d="M800 360 L812 334 L826 360Z" fill="#3b2318" />
+      <path d="M868 360 q-12 -16 3 -34 q2 13 12 19 q6 8 -2 15Z" fill="#ff8a2a" />
+      {[720, 748, 905, 934].map((x, i) => <path d={`M${x} ${376 - (i % 2) * 12} l17 -${62 + (i % 2) * 14} l17 ${62 + (i % 2) * 14}Z`} fill="#2f5d43" />)}
+      <path d="M850 362 C760 460 1010 500 860 580 S800 720 690 800" fill="none" stroke="#d3b07a" stroke-width="14" stroke-linecap="round" />
+    </>
+  ) : (
+    <>
+      <path d="M0 640 L260 330 L440 520 L640 270 L900 560 L1200 420 V800H0Z" fill="#8d9fb8" />
+      <path d="M0 800 V640 Q320 580 600 650 T1200 620 V800Z" fill="#6d9350" />
+      <path d="M0 740 H1200 V776 H0Z" fill="#b59c78" />
+      <g transform="translate(330 668)"><rect y="26" width="150" height="48" rx="10" fill="#d8451f" /><path d="M24 28 L44 -2 H108 L128 28Z" fill="#d8451f" /><path d="M42 26 L54 6 H100 L112 26Z" fill="#2d4552" /><circle cx="36" cy="76" r="18" fill="#1f2426" /><circle cx="116" cy="76" r="18" fill="#1f2426" /></g>
+      <g transform="translate(820 400)"><path d="M70 0 C150 0 160 100 92 170 H48 C-20 100 -10 0 70 0Z" fill="#e7b23c" /><path d="M70 0 C100 40 100 120 80 170 H60 C40 120 40 40 70 0Z" fill="#d8451f" /><path d="M50 170 L56 214 M90 170 L84 214" stroke="#4a3a2c" stroke-width="3" /><rect x="50" y="214" width="40" height="30" fill="#8a5a35" /></g>
+      {[80, 150, 1030, 1100].map((x, i) => <path d={`M${x} ${700 - (i % 2) * 20} l34 -130 l34 130Z`} fill="#2f5d43" />)}
+    </>
+  )}
+</svg>
