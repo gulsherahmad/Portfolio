@@ -40,8 +40,12 @@ body:has(#journey) .top :is(.brand, nav) { pointer-events: auto; background-colo
 .panel .mono { color: var(--c-muted); }
 .panel .cover { width: 100%; border-radius: calc(var(--radius) - 6px); overflow: hidden; }
 .panel .cover svg { width: 100%; height: auto; aspect-ratio: 16 / 8; }
-.mail a { display: inline-block; padding: 0.25rem 0; font-weight: 800; font-size: var(--t-m); text-decoration: none; overflow-wrap: anywhere; background: linear-gradient(currentColor, currentColor) left bottom / 100% 2px no-repeat; transition: background-size 0.45s cubic-bezier(0.16, 1, 0.3, 1), translate 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+.mail { container-type: inline-size; justify-self: stretch; }
+.mail a { display: inline-block; padding: 0.25rem 0; font-weight: 800; font-size: min(var(--t-m), 6cqi); text-decoration: none; overflow-wrap: anywhere; background: linear-gradient(currentColor, currentColor) left bottom / 100% 2px no-repeat; transition: background-size 0.45s cubic-bezier(0.16, 1, 0.3, 1), translate 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
 .mail a:is(:hover, :focus-visible) { background-image: linear-gradient(var(--c-accent), var(--c-accent)); background-size: 100% 6px; translate: 0 -2px; }
+.social { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+.social a { display: inline-block; padding: 0.2rem 0; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; transition: translate 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+.social a:is(:hover, :focus-visible) { translate: 0 -2px; text-decoration-thickness: 4px; text-decoration-color: var(--c-accent); }
 .small { font-size: 0.8125rem; color: var(--c-muted); display: flex; gap: 1rem; flex-wrap: wrap; }
 
 /* Still version (reduced motion, no WebGL, no script): a drawing behind each end of the trail. */
@@ -73,7 +77,7 @@ html:not(.motion) .leg--base, .no-gl .leg--base { background: linear-gradient(#8
 .trailmap ol::before { content: ''; position: absolute; right: 0.72rem; top: 1rem; bottom: 1rem; border-right: 2px dashed var(--c-fg); opacity: 0.45; }
 .trailmap a { display: flex; justify-content: flex-end; align-items: center; gap: 0.5rem; min-height: 2.25rem; position: relative; }
 .trailmap a::after { content: ''; width: 0.75rem; height: 0.75rem; margin: 0 0.375rem; border-radius: 50%; border: 2px solid var(--c-fg); background: var(--c-paper); transition: scale 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s; }
-.trailmap span { padding: 0.15rem 0.6rem; border-radius: 99px; background: var(--c-paper); font-size: 0.8125rem; font-weight: 700; opacity: 0; translate: 6px 0; transition: opacity 0.25s, translate 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+.trailmap span { position: absolute; right: 100%; margin-right: 0.25rem; white-space: nowrap; pointer-events: none; padding: 0.15rem 0.6rem; border-radius: 99px; background: var(--c-paper); font-size: 0.8125rem; font-weight: 700; opacity: 0; translate: 6px 0; transition: opacity 0.25s, translate 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
 .trailmap a:is(:hover, :focus-visible) span, .trailmap a[aria-current] span { opacity: 1; translate: 0 0; }
 .trailmap a:is(:hover, :focus-visible)::after { scale: 1.4; }
 .trailmap a[aria-current]::after { background: var(--c-accent); border-color: var(--c-accent); }
@@ -160,3 +164,10 @@ html.seen #loader { display: none; }
 
 /* Still version: keep the two buttons below the drawing of the car. */
 html:not(.motion) .leg--base .stage, .no-gl .leg--base .stage { padding-bottom: 0.75rem; }
+
+/* Still version on phones: card on top, drawing in the middle, the two buttons below it. */
+@media (max-width: 767px) {
+  html:not(.motion) .leg--base .stage, .no-gl .leg--base .stage { flex-wrap: wrap; align-content: space-between; justify-content: center; gap: 0.5rem; }
+  html:not(.motion) .panel--base, .no-gl .panel--base { width: 100%; }
+  html:not(.motion) .leg--base .spot, .no-gl .leg--base .spot { margin: 0; padding-inline: 0.7rem; font-size: 0.875rem; }
+}

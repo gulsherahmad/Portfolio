@@ -125,7 +125,8 @@ export function journey() {
             if (atBase) {
               const p = w.anchor(b.dataset.spot as 'car' | 'balloon');
               const half = b.offsetWidth / 2 + 8;
-              const x = Math.min(innerWidth - half, Math.max(half, p.x));
+              const rail = innerWidth < 768 ? 0 : 56; // the trail dots down the right edge
+              const x = Math.min(innerWidth - half - rail, Math.max(half, p.x));
               b.style.translate = `calc(${x.toFixed(1)}px - 50%) calc(${Math.max(innerWidth < 768 ? 150 : 90, p.y).toFixed(1)}px - 50%)`;
             }
           }

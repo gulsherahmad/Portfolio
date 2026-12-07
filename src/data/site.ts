@@ -1,12 +1,15 @@
-// All copy lives here. Everything marked placeholder: true is invented sample content: replace it.
+// Most copy lives here. Projects marked placeholder: true are invented samples: replace them.
 export const site = {
   name: 'Gulsher',
-  role: 'Designer and creative developer',
+  role: 'Designer, engineer and creative developer',
   url: 'https://gulsherahmad.github.io/Portfolio/',
-  email: 'hello@example.com', // placeholder
-  description: 'Gulsher is an independent designer and creative developer building identities and websites with care for type, motion and detail.',
-  statement: 'I design identities and websites, then build them myself. Walk down the mountain to see the work.',
-  socials: [] as { label: string; href: string }[], // add real profiles here, e.g. { label: 'GitHub', href: '…' }
+  email: 'gulsherahmadkazi@gmail.com',
+  description: 'Gulsher is a designer, engineer and creative developer. Walk down the mountain to see the work.',
+  statement: 'Creating stuff. Walk down the mountain to see what I do.',
+  socials: [
+    { label: 'GitHub', href: 'https://github.com/gulsherahmad' },
+    { label: 'Instagram', href: 'https://instagram.com/thegulsher' },
+  ],
 };
 
 export type Project = {

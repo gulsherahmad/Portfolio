@@ -46,7 +46,8 @@ const n = projects.length;
           <h2>You made it down.</h2>
           <p>Take the car to get in touch, or the balloon back to the top.</p>
           <p class="mail"><a href={`mailto:${site.email}`}>{site.email}</a></p>
-          <p class="small">© 2026 {site.name}{site.socials.map((s) => <a href={s.href}>{s.label}</a>)}</p>
+          <p class="social">{site.socials.map((s) => <a href={s.href}>{s.label}</a>)}</p>
+          <p class="small">© 2026 {site.name}</p>
         </div>
         <button type="button" class="spot" data-spot="car">Contact me</button>
         <button type="button" class="spot" data-spot="balloon">Fly back to the top</button>
@@ -66,7 +67,7 @@ const n = projects.length;
     <h2 id="contact-h">Get in touch</h2>
     <p>Tell me what you are making and when you need it.</p>
     <p class="mail"><a href={`mailto:${site.email}`}>{site.email}</a></p>
-    {site.socials.map((s) => <p><a href={s.href}>{s.label}</a></p>)}
+    <p class="social">{site.socials.map((s) => <a href={s.href}>{s.label}</a>)}</p>
     <form method="dialog"><button class="btn">Close</button></form>
   </dialog>
 </Base>

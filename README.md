@@ -9,7 +9,7 @@ Static site built with Astro. The home page is a 3D mountain (three.js): scroll 
 
 ## Replace before going live
 - Adding a project to `src/data/site.ts` adds a stop on the trail.
-- `src/data/site.ts`: email, social links, role, statement and all three projects.
+- `src/data/site.ts`: the three sample projects.
 - `src/pages/about.astro`: the introduction and the four steps.
 - `src/layouts/Base.astro` and `src/pages/index.astro`: footer question and the summit and base camp wording.
 - `public/og.png`: the social share image. Re-make it if the hero changes.
