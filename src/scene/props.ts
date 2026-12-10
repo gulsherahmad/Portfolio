@@ -31,6 +31,21 @@ export function pine(scale = 1) {
   return g;
 }
 
+/** Where the hiker sits at the summit, and which way they face (towards the fire). */
+export const CHAIR = { x: 2.15, z: 1.35, turn: -1.05 };
+
+function chair() {
+  const g = new Group();
+  add(g, box(0.78, 0.09, 0.62), mat('#2f7d8c'), 0, 0.2, 0.02);
+  const back = add(g, box(0.78, 0.6, 0.09), mat('#2f7d8c'), 0, 0.6, -0.4);
+  back.rotation.x = -0.12;
+  for (const x of [-0.36, 0.36]) {
+    add(g, box(0.07, 0.2, 0.07), mat('#6b4a2f'), x, 0.08, 0.27);
+    add(g, box(0.07, 0.8, 0.07), mat('#6b4a2f'), x, 0.4, -0.36);
+  }
+  return g;
+}
+
 export function camp() {
   const g = new Group();
   // Tent: a three-sided prism lying down, with a dark doorway.
@@ -62,10 +77,12 @@ export function camp() {
   fire.position.set(0.5, 0, 1.1);
   g.add(fire);
 
-  for (const [x, z, r] of [[2.1, 1.4, 1.2], [0.2, 2.9, 0.1]]) {
-    const seat = add(g, cyl(0.2, 1.4, 6), mat('#7a5334'), x, 0.2, z);
-    seat.rotation.set(0, r, Math.PI / 2);
-  }
+  const log = add(g, cyl(0.2, 1.4, 6), mat('#7a5334'), 0.2, 0.2, 2.9);
+  log.rotation.set(0, 0.1, Math.PI / 2);
+  const seat = chair();
+  seat.position.set(CHAIR.x, 0, CHAIR.z);
+  seat.rotation.y = CHAIR.turn;
+  g.add(seat);
   add(g, cyl(0.05, 3.2, 5), mat('#6b4a2f'), 2.9, 1.6, -1.8);
   const flag = add(g, new PlaneGeometry(1.1, 0.7), new MeshBasicMaterial({ color: '#d8451f', side: DoubleSide }), 3.47, 2.8, -1.8);
   return {
@@ -120,23 +137,37 @@ export function stall(title: string, kind: string, color: string) {
 
 export function hiker() {
   const g = new Group();
+  const body = new Group(); // everything that drops when they sit down
+  g.add(body);
   const legs = [-0.13, 0.13].map((x) => {
-    const pivot = new Group();
-    pivot.position.set(x, 0.55, 0);
-    add(pivot, cyl(0.09, 0.55, 5), mat('#33404a'), 0, -0.28, 0);
-    g.add(pivot);
-    return pivot;
+    const hip = new Group();
+    hip.position.set(x, 0.55, 0);
+    add(hip, cyl(0.095, 0.29, 5), mat('#33404a'), 0, -0.14, 0);
+    const knee = new Group();
+    knee.position.y = -0.28;
+    add(knee, cyl(0.085, 0.27, 5), mat('#33404a'), 0, -0.13, 0);
+    add(knee, box(0.17, 0.09, 0.27), mat('#5b3d27'), 0, -0.225, 0.05);
+    hip.add(knee);
+    body.add(hip);
+    return { hip, knee };
   });
-  add(g, new CapsuleGeometry(0.24, 0.35, 3, 7), mat('#d8451f'), 0, 0.92, 0);
-  add(g, new SphereGeometry(0.2, 8, 6), mat('#e6b58a'), 0, 1.45, 0);
-  add(g, new ConeGeometry(0.23, 0.2, 8), mat('#2f5d43'), 0, 1.66, 0);
-  add(g, box(0.38, 0.5, 0.26), mat('#e7b23c'), 0, 0.98, -0.3);
+  add(body, new CapsuleGeometry(0.24, 0.35, 3, 7), mat('#d8451f'), 0, 0.92, 0);
+  add(body, new SphereGeometry(0.2, 8, 6), mat('#e6b58a'), 0, 1.45, 0);
+  add(body, new ConeGeometry(0.23, 0.2, 8), mat('#2f5d43'), 0, 1.66, 0);
+  const pack = add(body, box(0.38, 0.5, 0.26), mat('#e7b23c'), 0, 0.98, -0.3);
   g.scale.setScalar(1.15);
   return {
     group: g,
-    walk(phase: number, amount: number) {
-      legs[0].rotation.x = Math.sin(phase) * 0.6 * amount;
-      legs[1].rotation.x = -legs[0].rotation.x;
+    /** `sit` 0..1 lowers into the chair; `phase` and `amount` swing the legs. */
+    pose(sit: number, phase: number, amount: number) {
+      legs.forEach(({ hip, knee }, i) => {
+        const swing = Math.sin(phase + i * Math.PI);
+        hip.rotation.x = swing * 0.6 * amount - (Math.PI / 2) * sit;
+        knee.rotation.x = Math.max(0, -swing) * 0.7 * amount + (Math.PI / 2) * sit;
+      });
+      body.position.y = -0.27 * sit;
+      // The pack comes off and rests beside the chair.
+      pack.position.set(0.72 * sit, 0.98 - 0.51 * sit, -0.3 + 0.1 * sit);
     },
   };
 }

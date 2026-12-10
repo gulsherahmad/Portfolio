@@ -1,12 +1,12 @@
 // One renderer and one world, created once and kept across page changes.
 // `u` is the only input that matters: 0 = summit, 1..n = project stops, n+1 = base camp.
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight, Fog, Group,
+  BoxGeometry, BufferAttribute, BufferGeometry, Color, ConeGeometry, CubicBezierCurve3, CylinderGeometry, DirectionalLight, Fog, Group,
   HemisphereLight, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D,
   PerspectiveCamera, Raycaster, Scene, SphereGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { FOOT, PEAK, START, TOP, clamp, height, lerp, nearestTrail, pads, smooth, trailAngle, trailPoint } from './terrain';
-import { balloon, camp, car, cloud, hiker, mat, pine, stall } from './props';
+import { CHAIR, balloon, camp, car, cloud, hiker, mat, pine, stall } from './props';
 
 export type Stop = { title: string; kind: string; color: string };
 export type Pick = 'car' | 'balloon' | null;
@@ -243,7 +243,49 @@ export function createWorld(host: HTMLElement, stops: Stop[]) {
   const camPos = new Vector3(), look = new Vector3(), summitCam = new Vector3(), summitLook = new Vector3(0, PEAK + 0.6, 0);
   summitCam.set(Math.cos(START) * 23, PEAK + 8.5, Math.sin(START) * 23);
   const sky = [new Color(), new Color()];
-  let width = 1, viewH = 1, narrow = false, walkPhase = 0, prevU = 0, hovered: Pick = null;
+  let width = 1, viewH = 1, narrow = false, walkPhase = 0, stride = 0, heading = CHAIR.turn, hovered: Pick = null;
+
+  // The summit: where the chair is, and where the balloon sets down to let the hiker out.
+  const chairAt = new Vector3(CHAIR.x, PEAK + 0.02, CHAIR.z);
+  const LAND = new Vector3(handheld ? 3.2 : 3.9, PEAK - 0.2, 4.3); // phones are narrow
+  const stepOut = new Vector3(LAND.x, PEAK + 0.02, LAND.z).lerp(chairAt, 0.4);
+  const head = trailPoint(0);
+  const trailHead = new Vector3(head.x + head.nx * 0.35, PEAK + 0.02, head.z + head.nz * 0.35);
+  // Up first, across high above the mountain, then straight down.
+  const lift0 = new Vector3(airHome.x, airHome.y + 0.35, airHome.z);
+  const flightPath = new CubicBezierCurve3(lift0, new Vector3(lift0.x, lift0.y + 40, lift0.z), new Vector3(LAND.x, LAND.y + 18, LAND.z), LAND);
+
+  const spot = new Vector3(), was = new Vector3(chairAt.x, chairAt.y, chairAt.z), airAt = new Vector3();
+  let riding = false, leftAt = -1;
+
+  /** Where the hiker is for a scroll position, and how they hold themselves. */
+  function onFoot(u: number, s: number) {
+    const follow = clamp(s + 0.012 * (1 - smooth(last - 0.6, last, u)));
+    // Near the summit: stand up, cross to the trail head, then catch up with the view.
+    if (u < 0.1) { spot.copy(chairAt); return { sit: 1 - smooth(0.015, 0.1, u), rest: CHAIR.turn }; }
+    if (u < 0.3) { spot.lerpVectors(chairAt, trailHead, smooth(0.1, 0.3, u)); return { sit: 0, rest: CHAIR.turn }; }
+    const h = trailPoint(follow * smooth(0.3, 0.65, u));
+    spot.set(h.x + h.nx * 0.35, h.y + 0.02, h.z + h.nz * 0.35);
+    return { sit: 0, rest: Math.atan2(h.nx, h.nz) };
+  }
+
+  /** The same, during the balloon flight: hop in, ride, hop out, walk over, sit. */
+  function onRide(r: number, boarding: Vector3) {
+    const basket = airAt.clone().add(new Vector3(0, 0.22, 0));
+    if (r < 0.1) {
+      const k = smooth(0, 0.1, r);
+      spot.lerpVectors(boarding, basket, k).y += Math.sin(Math.PI * k) * 1.4;
+      return { sit: 0, rest: faceOut, aboard: true };
+    }
+    if (r < 0.8) { spot.copy(basket); return { sit: 0, rest: Math.atan2(camPos.x - basket.x, camPos.z - basket.z), aboard: true }; }
+    if (r < 0.86) {
+      const k = smooth(0.8, 0.86, r);
+      spot.lerpVectors(basket, stepOut, k).y += Math.sin(Math.PI * k) * 1.1;
+      return { sit: 0, rest: CHAIR.turn, aboard: true };
+    }
+    spot.lerpVectors(stepOut, chairAt, smooth(0.86, 0.95, r));
+    return { sit: smooth(0.95, 1, r), rest: CHAIR.turn, aboard: false };
+  }
 
   function resize() {
     width = host.clientWidth || innerWidth;
@@ -276,36 +318,65 @@ export function createWorld(host: HTMLElement, stops: Stop[]) {
     return { p, s };
   }
 
+  /** Where they stand when waiting at base camp. */
+  function onFootAtBase() {
+    const h = trailPoint(1);
+    return new Vector3(h.x + h.nx * 0.35, h.y + 0.02, h.z + h.nz * 0.35);
+  }
+
   return {
     last,
     resize,
     sky,
-    /** `ride` is true while the balloon carries the view back up. */
-    frame(t: number, u: number, ride: boolean) {
-      const { s } = pose(u);
+    /** `r` runs 0 to 1 while the balloon carries the hiker back up; null otherwise. */
+    frame(t: number, u: number, r: number | null) {
+      const { s } = pose(r === null ? u : last);
+      const ride = r !== null;
+      if (ride) {
+        // Leave the base camp view, travel beside the balloon, and settle into the summit view.
+        const far = narrow ? 1.22 : 1;
+        flightPath.getPoint(smooth(0.1, 0.8, r), airAt);
+        const from = Math.atan2(front.z, front.x), to = START;
+        const turn = from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * smooth(0.1, 0.75, r);
+        const near = smooth(0, 0.2, r), done = smooth(0.52, 0.84, r);
+        camPos.lerp(new Vector3(airAt.x + Math.cos(turn) * 24 * far, airAt.y + 8, airAt.z + Math.sin(turn) * 24 * far), near);
+        look.lerp(new Vector3(airAt.x, airAt.y + 3, airAt.z), near);
+        camPos.lerp(summitCam.clone().multiply(new Vector3(far, 1, far)), done);
+        look.lerp(summitLook, done);
+      }
       camera.position.copy(camPos);
       camera.position.x += Math.sin(t * 0.35) * 0.16;
       camera.position.y += Math.sin(t * 0.5) * 0.1;
       camera.lookAt(look);
 
-      const k = clamp(u / last) * 2;
+      // Evening turns back into morning on the way up.
+      const day = ride ? last * (1 - smooth(0.1, 0.8, r)) : u;
+      const k = clamp(day / last) * 2;
       const j = Math.min(1, Math.floor(k)), f = k - j;
       sky[0].lerpColors(SKY[j][0], SKY[j + 1][0], f);
       sky[1].lerpColors(SKY[j][1], SKY[j + 1][1], f);
       fog.color.copy(sky[1]);
-      sun.color.set('#fff1d6').lerp(new Color('#ffb46a'), smooth(last - 1.2, last, u));
+      sun.color.set('#fff1d6').lerp(new Color('#ffb46a'), smooth(last - 1.2, last, day));
 
-      // The hiker walks a little ahead of the camera and waits beside each stall.
-      const hs = clamp(s + 0.012 * (1 - smooth(last - 0.6, last, u)));
-      const h = trailPoint(hs), ahead = trailPoint(clamp(hs + 0.004, 0, 1));
-      const speed = Math.min(1, Math.abs(u - prevU) * 90);
-      walkPhase += Math.abs(u - prevU) * 55;
-      prevU = u;
-      const near = trailPoint(clamp(hs - 0.004, 0, 1));
-      walker.group.position.set(h.x + h.nx * 0.35, h.y + 0.02 + Math.abs(Math.sin(walkPhase)) * 0.07 * speed, h.z + h.nz * 0.35);
-      walker.group.rotation.y = speed > 0.08 ? Math.atan2(ahead.x - near.x, ahead.z - near.z) : Math.atan2(h.nx, h.nz);
-      walker.walk(walkPhase, speed);
-      walker.group.visible = !ride && u > 0.04;
+      if (ride && !riding) was.copy(walker.group.position);
+      if (!ride && riding) leftAt = t;
+      riding = ride;
+
+      // The hiker: sits at the summit, walks a little ahead of the view, waits beside each stall.
+      const boarding = onFootAtBase();
+      const how = ride ? onRide(r, boarding) : onFoot(u, s);
+      const dx = spot.x - walker.group.position.x, dz = spot.z - walker.group.position.z;
+      const moved = Math.hypot(dx, dz);
+      const aboard = 'aboard' in how && how.aboard === true;
+      const step = aboard || moved > 4 ? 0 : moved; // no leg swinging in mid air, or after a jump
+      walkPhase += step * 4.5;
+      stride = lerp(stride, clamp(step * 16), 0.3);
+      const face = stride > 0.12 && how.sit < 0.05 ? Math.atan2(dx, dz) : how.rest;
+      heading += Math.atan2(Math.sin(face - heading), Math.cos(face - heading)) * (how.sit > 0.5 ? 0.35 : 0.18);
+      walker.group.position.copy(spot);
+      walker.group.position.y += Math.abs(Math.sin(walkPhase)) * 0.06 * stride;
+      walker.group.rotation.y = heading;
+      walker.pose(how.sit, walkPhase, stride * (1 - how.sit));
 
       summit.tick(t);
       for (const c of clouds) {
@@ -314,10 +385,15 @@ export function createWorld(host: HTMLElement, stops: Stop[]) {
         c.c.rotation.y = -a;
       }
 
+      const leaving = leftAt >= 0 ? (t - leftAt) / 4.5 : 1;
       if (ride) {
-        const p = trailPoint(s);
-        air.position.set(p.x + p.nx * 3.2, p.y + 1 + (1 - smooth(0, 0.7, u)) * 3, p.z + p.nz * 3.2);
+        air.position.copy(airAt);
+        if (r < 0.1) air.position.copy(lift0);
+      } else if (leaving < 1 && u < 0.5) {
+        // Having dropped the hiker off, it drifts away upwards.
+        air.position.set(LAND.x + leaving * 8, LAND.y + leaving * leaving * 34, LAND.z - leaving * 7);
       } else {
+        leftAt = -1;
         air.position.set(airHome.x, airHome.y + 0.35 + Math.sin(t * 1.1) * 0.25, airHome.z);
       }
       air.rotation.y = Math.sin(t * 0.3) * 0.2;

@@ -57,8 +57,8 @@ html:not(.motion) .leg--stop .stage, .no-gl .leg--stop .stage { min-height: 0; p
 html:not(.motion) .leg--base, .no-gl .leg--base { background: linear-gradient(#8d9fd0, #f8c88e); }
 
 /* Live version: each panel stays pinned while the view holds at its stop. */
-.motion:not(.no-gl) .leg--summit { height: 150svh; }
-.motion:not(.no-gl) .leg--stop { height: 210svh; }
+.motion:not(.no-gl) .leg--summit { height: 125svh; }
+.motion:not(.no-gl) .leg--stop { height: 145svh; }
 .motion:not(.no-gl) :is(.leg--summit, .leg--stop) .stage { position: sticky; top: 0; height: 100svh; }
 #work, .leg { scroll-margin-top: -5rem; }
 
@@ -140,7 +140,7 @@ dialog::backdrop { background: rgb(20 37 31 / 0.55); }
 .loader__row { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: var(--t-xs); }
 html.seen #loader { display: none; }
 
-.ridge { position: absolute; inset: 0; clip-path: polygon(0 14%, 22% 4%, 40% 11%, 63% 0, 84% 9%, 100% 3%, 100% 100%, 0 100%); }
+.ridge { position: absolute; inset: -18% 0 0 0; clip-path: polygon(0 14%, 22% 4%, 40% 11%, 63% 0, 84% 9%, 100% 3%, 100% 100%, 0 100%); }
 .ridge--far { background: #8fb0a6; }
 .ridge--mid { background: #4f7a60; }
 .curtain__panel.ridge { background: var(--c-curtain); }

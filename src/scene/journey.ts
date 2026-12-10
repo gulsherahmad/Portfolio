@@ -1,6 +1,6 @@
 // The driver: scroll position becomes a place on the mountain, and everything follows it.
 import { gsap } from 'gsap';
-import { onPage, prefersReducedMotion, startScroll, stopScroll } from '../engine';
+import { onPage, prefersReducedMotion, scrollToTarget, startScroll, stopScroll } from '../engine';
 import { resetScroll } from '../engine/scroll';
 import { addCritical } from '../engine/loader';
 import type { World } from './world';
@@ -53,7 +53,8 @@ export function journey() {
     };
 
     let u = 0;
-    let ride: { u: number } | null = null;
+    let ride: { r: number } | null = null; // the balloon flight, 0 to 1
+    let flight: gsap.core.Tween | null = null;
     let current = -1;
 
     const openContact = () => {
@@ -69,6 +70,7 @@ export function journey() {
       if (location.hash) history.replaceState(history.state, '', location.pathname + location.search);
       u = 0;
       ride = null;
+      flight = null;
       document.documentElement.classList.remove('riding');
       startScroll();
       document.getElementById('summit-title')?.focus({ preventScroll: true });
@@ -78,14 +80,14 @@ export function journey() {
       if (!live || !world) return arrive();
       stopScroll();
       document.documentElement.classList.add('riding');
-      ride = { u };
-      gsap.to(ride, { u: 0, duration: 4.2, ease: 'power2.inOut', onComplete: arrive });
+      ride = { r: 0 };
+      flight = gsap.to(ride, { r: 1, duration: 6, ease: 'none', onComplete: arrive });
     };
 
     spots.forEach((b) => on(b, 'click', () => (b.dataset.spot === 'car' ? openContact() : flyUp())));
     // Keyboard users tabbing to a control that is further down the trail are taken to it.
     spots.forEach((b) => on(b, 'focus', () => {
-      if (b.matches(':focus-visible') && u < holds.length - 1.2) scrollTo({ top: holds[holds.length - 1][0] });
+      if (b.matches(':focus-visible') && u < holds.length - 1.2) scrollToTarget(holds[holds.length - 1][0]);
     }));
 
     const markers = (i: number) => {
@@ -112,10 +114,10 @@ export function journey() {
         measure();
         u = place(scrollY);
         tick = (time) => {
-          const target = ride ? ride.u : place(scrollY);
-          u = ride ? ride.u : u + (target - u) * 0.14;
+          const target = ride ? u : place(scrollY);
+          u += (target - u) * 0.14;
           if (Math.abs(target - u) < 0.0005) u = target;
-          w.frame(time, u, !!ride);
+          w.frame(time, u, ride ? ride.r : null);
           host.style.setProperty('--sky-a', `#${w.sky[0].getHexString()}`);
           host.style.setProperty('--sky-b', `#${w.sky[1].getHexString()}`);
           markers(Math.round(u));
@@ -170,6 +172,7 @@ export function journey() {
 
     return () => {
       alive = false;
+      flight?.kill();
       if (tick) gsap.ticker.remove(tick);
       off.forEach((f) => f());
       document.body.style.cursor = '';

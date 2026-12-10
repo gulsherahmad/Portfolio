@@ -4,6 +4,10 @@
 The landing page is the top of a 3D mountain with trees and a camp site. Scrolling hikes down, stopping where
 projects show up. At the bottom, a car opens contact and a balloon takes the visitor back to the top.
 
+## Hiker and balloon
+At the summit the hiker sits in a camp chair by the fire, and stands up as the visitor scrolls.
+The balloon takes them straight up over the mountain, sets them down, and they walk back to the chair.
+
 ## Assumptions
 - Models are low-poly and built in code (src/scene/). Nothing is downloaded.
 - "Stops / inserts / wallshops" are read as trailside stalls with a board, plus a panel with the project.
