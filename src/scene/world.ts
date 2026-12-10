@@ -6,7 +6,8 @@ import {
   PerspectiveCamera, Raycaster, Scene, SphereGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { FOOT, PEAK, START, TOP, clamp, height, lerp, nearestTrail, pads, smooth, trailAngle, trailPoint } from './terrain';
-import { CHAIR, balloon, camp, car, cloud, hiker, mat, pine, stall } from './props';
+import { CHAIR, balloon, camp, car, cloud, hiker, lightUp, mat, pine, stall } from './props';
+import { nightSky } from './night';
 
 export type Stop = { title: string; kind: string; color: string };
 export type Pick = 'car' | 'balloon' | null;
@@ -24,6 +25,12 @@ const SKY = [
   ['#7fb6e0', '#dcedf0'], // on the way down: clear day
   ['#8d9fd0', '#f8c88e'], // base camp: evening
 ].map(([a, b]) => [new Color(a), new Color(b)] as const);
+
+// After dark the same lights turn cool and low.
+const NIGHT_SKY = [new Color('#060b20'), new Color('#27395f')];
+const SUN = { day: new Color('#fff1d6'), dusk: new Color('#ffb46a'), moon: new Color('#b4c6ff') };
+const AIR = { day: new Color('#eaf4ff'), night: new Color('#7f96d8') };
+const GROUND = { day: new Color('#5b6b45'), night: new Color('#222c48') };
 
 function terrainMesh() {
   const radii: number[] = [];
@@ -239,6 +246,7 @@ export function createWorld(host: HTMLElement, stops: Stop[]) {
 
   const walker = hiker();
   scene.add(walker.group);
+  const heavens = nightSky(scene, [new Vector3(0, PEAK, 0), new Vector3(base.x, base.y, base.z)]);
 
   const camPos = new Vector3(), look = new Vector3(), summitCam = new Vector3(), summitLook = new Vector3(0, PEAK + 0.6, 0);
   summitCam.set(Math.cos(START) * 23, PEAK + 8.5, Math.sin(START) * 23);
@@ -328,8 +336,8 @@ export function createWorld(host: HTMLElement, stops: Stop[]) {
     last,
     resize,
     sky,
-    /** `r` runs 0 to 1 while the balloon carries the hiker back up; null otherwise. */
-    frame(t: number, u: number, r: number | null) {
+    /** `r` runs 0 to 1 while the balloon carries the hiker back up; null otherwise. `n` is night, 0 to 1. */
+    frame(t: number, u: number, r: number | null, n: number) {
       const { s } = pose(r === null ? u : last);
       const ride = r !== null;
       if (ride) {
@@ -355,8 +363,15 @@ export function createWorld(host: HTMLElement, stops: Stop[]) {
       const j = Math.min(1, Math.floor(k)), f = k - j;
       sky[0].lerpColors(SKY[j][0], SKY[j + 1][0], f);
       sky[1].lerpColors(SKY[j][1], SKY[j + 1][1], f);
+      sky[0].lerp(NIGHT_SKY[0], n);
+      sky[1].lerp(NIGHT_SKY[1], n);
       fog.color.copy(sky[1]);
-      sun.color.set('#fff1d6').lerp(new Color('#ffb46a'), smooth(last - 1.2, last, day));
+      sun.color.copy(SUN.day).lerp(SUN.dusk, smooth(last - 1.2, last, day)).lerp(SUN.moon, n);
+      sun.intensity = lerp(1.9, 0.9, n);
+      hemi.color.copy(AIR.day).lerp(AIR.night, n);
+      hemi.groundColor.copy(GROUND.day).lerp(GROUND.night, n);
+      hemi.intensity = lerp(1.9, 1.15, n);
+      lightUp(n);
 
       if (ride && !riding) was.copy(walker.group.position);
       if (!ride && riding) leftAt = t;
@@ -378,7 +393,8 @@ export function createWorld(host: HTMLElement, stops: Stop[]) {
       walker.group.rotation.y = heading;
       walker.pose(how.sit, walkPhase, stride * (1 - how.sit));
 
-      summit.tick(t);
+      summit.tick(t, n);
+      heavens.update(t, n, camera, narrow);
       for (const c of clouds) {
         const a = c.a + t * 0.012;
         c.c.position.set(Math.cos(a) * c.r, c.y, Math.sin(a) * c.r);

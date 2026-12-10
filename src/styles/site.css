@@ -16,9 +16,35 @@ h2 { font-weight: 800; font-size: var(--t-l); line-height: 1.05; letter-spacing:
 /* On the mountain the header floats over the sky. */
 body:has(#journey) .top { position: fixed; left: 0; right: 0; background: none; border: 0; pointer-events: none; }
 body:has(#journey) .top :is(.brand, nav) { pointer-events: auto; background-color: var(--c-paper); border-radius: 99px; padding-inline: 1.1rem; box-shadow: 0 10px 30px -18px rgb(20 37 31 / 0.55); }
+body:has(#journey) .top .mode { pointer-events: auto; border-color: var(--c-paper); box-shadow: 0 10px 30px -18px rgb(20 37 31 / 0.55); }
+
+/* Night mode switch, top right. */
+.top__end { display: flex; align-items: center; gap: clamp(0.5rem, 1.5vw, 1rem); }
+.mode { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; padding: 0; border: 2px solid var(--c-line); border-radius: 50%; background: var(--c-paper); color: var(--c-fg); cursor: pointer; transition: translate 0.45s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s; }
+.mode svg { width: 1.25rem; height: 1.25rem; transition: rotate 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+.top .mode:is(:hover, :focus-visible) { translate: 0 -2px; border-color: var(--c-accent); }
+.mode:is(:hover, :focus-visible) svg { rotate: -25deg; }
+.mode__sun, html.night .mode__moon { display: none; }
+html.night .mode__sun { display: block; }
+html:not(.js) .mode { display: none; }
+@media (max-width: 440px) {
+  .top .brand, .top .navlink { font-size: 0.8125rem; }
+  .top nav { gap: 0.7rem; }
+  body:has(#journey) .top :is(.brand, nav) { padding-inline: 0.65rem; }
+  .top__end { gap: 0.35rem; }
+  .mode { width: 2.4rem; height: 2.4rem; }
+}
+@media (max-width: 350px) {
+  .top { padding-inline: 0.6rem; }
+  .top .brand, .top .navlink { font-size: 0.75rem; }
+  .top nav { gap: 0.55rem; }
+  body:has(#journey) .top :is(.brand, nav) { padding-inline: 0.55rem; }
+  .top__end { gap: 0.3rem; }
+  .mode { width: 2.25rem; height: 2.25rem; }
+}
 
 .btn { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.9rem; padding: 0.7rem 1.35rem; border: 0; border-radius: 99px; background: var(--c-fg); color: var(--c-paper); font-weight: 700; cursor: pointer; transition: translate 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s, background-color 0.35s; overflow-wrap: anywhere; }
-.btn:is(:hover, :focus-visible) { translate: 0 -3px; background: var(--c-accent); color: #fff; box-shadow: 0 8px 0 -2px rgb(20 37 31 / 0.25); }
+.btn:is(:hover, :focus-visible) { translate: 0 -3px; background: var(--c-accent); color: var(--c-on-accent); box-shadow: 0 8px 0 -2px rgb(20 37 31 / 0.25); }
 .btn:active { translate: 0 0; box-shadow: none; }
 
 /* ---------- The mountain ---------- */
@@ -63,7 +89,7 @@ html:not(.motion) .leg--base, .no-gl .leg--base { background: linear-gradient(#8
 #work, .leg { scroll-margin-top: -5rem; }
 
 .spot { position: relative; z-index: 3; align-self: flex-end; margin-left: 0.75rem; min-height: 2.75rem; padding: 0.6rem 1.1rem; border: 2px solid var(--c-fg); border-radius: 99px; background: var(--c-paper); font-weight: 800; white-space: nowrap; cursor: pointer; transition: scale 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s, color 0.3s, opacity 0.35s; }
-.spot:is(:hover, :focus-visible) { scale: 1.08; background: var(--c-accent); border-color: var(--c-accent); color: #fff; }
+.spot:is(:hover, :focus-visible) { scale: 1.08; background: var(--c-accent); border-color: var(--c-accent); color: var(--c-on-accent); }
 /* With the 3D view on, the buttons float above the car and the balloon. */
 .motion:not(.no-gl) .spot { position: fixed; left: 0; top: 0; margin: 0; opacity: 0; pointer-events: none; }
 .motion:not(.no-gl) .spot.is-shown { opacity: 1; pointer-events: auto; }
@@ -171,3 +197,18 @@ html:not(.motion) .leg--base .stage, .no-gl .leg--base .stage { padding-bottom: 
   html:not(.motion) .panel--base, .no-gl .panel--base { width: 100%; }
   html:not(.motion) .leg--base .spot, .no-gl .leg--base .spot { margin: 0; padding-inline: 0.7rem; font-size: 0.875rem; }
 }
+
+/* ---------- Night mode: colours that are not tokens ---------- */
+html.night #scene { --sky-a: #060b20; --sky-b: #27395f; }
+html.night:not(.motion) :is(.leg--summit, .leg--base), html.night.no-gl :is(.leg--summit, .leg--base) { background: linear-gradient(#060b20, #27395f); }
+html.night:not(.motion) .leg--stop, html.night.no-gl .leg--stop { background: #111c33; }
+html.night .foot { background: #121f31; }
+html.night #loader { background: #0d1630; }
+html.night .ridge--far { background: #2c3f66; }
+html.night .ridge--mid { background: #1b2a4a; }
+.still__stars { display: none; }
+html.night .still__stars { display: block; }
+html.night .motion:not(.no-gl) .still__stars, html.night.motion:not(.no-gl) .still__stars { display: none; }
+html.night .still:not(.still__stars) { filter: brightness(0.5) saturate(0.8); }
+/* The page eases into the night along with the sky. */
+html.motion.fading *, html.motion.fading *::before, html.motion.fading *::after { transition: background-color 0.9s, color 0.9s, border-color 0.9s, fill 0.9s, translate 0.45s, opacity 0.5s !important; }

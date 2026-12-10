@@ -1,8 +1,8 @@
 // Low-poly props, all built from primitives: no downloaded models.
 import {
   BoxGeometry, BufferAttribute, CanvasTexture, CapsuleGeometry, Color, ConeGeometry, CylinderGeometry, DoubleSide,
-  Group, IcosahedronGeometry, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, PointLight, SphereGeometry,
-  SRGBColorSpace, type BufferGeometry, type Material,
+  AdditiveBlending, Group, IcosahedronGeometry, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, PointLight, SphereGeometry,
+  Sprite, SpriteMaterial, SRGBColorSpace, type BufferGeometry, type Material,
 } from 'three';
 
 const cache = new Map<string, MeshLambertMaterial>();
@@ -12,6 +12,40 @@ export function mat(color: string) {
   return m;
 }
 const glow = (color: string) => new MeshBasicMaterial({ color });
+
+let soft: CanvasTexture | null = null;
+/** A round dot, bright in the middle and fading out. */
+export function glowTexture() {
+  if (soft) return soft;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const x = c.getContext('2d')!;
+  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.3, 'rgba(255,255,255,0.75)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g;
+  x.fillRect(0, 0, 64, 64);
+  return (soft = new CanvasTexture(c));
+}
+
+// Everything that changes after dark registers here; the world calls lightUp() with 0..1.
+const afterDark: ((n: number) => void)[] = [];
+export const lightUp = (n: number) => { for (const fn of afterDark) fn(n); };
+
+/** A soft light around a lamp or a flame. With `auto` it fades in by itself at night. */
+export function halo(color: string, size: number, strength = 1, auto = true) {
+  const s = new Sprite(new SpriteMaterial({ map: glowTexture(), color, transparent: true, opacity: 0, depthWrite: false, blending: AdditiveBlending, fog: false }));
+  s.scale.setScalar(size);
+  s.visible = false;
+  if (auto) afterDark.push((n) => { s.visible = n > 0.01; s.material.opacity = n * strength; });
+  return s;
+}
+function lamp(parent: Group, color: string, size: number, strength: number, x: number, y: number, z: number) {
+  const s = halo(color, size, strength);
+  s.position.set(x, y, z);
+  parent.add(s);
+}
 
 function add(parent: Group, geo: BufferGeometry, material: Material, x = 0, y = 0, z = 0) {
   const m = new Mesh(geo, material);
@@ -52,7 +86,9 @@ export function camp() {
   const tent = new Group();
   const body = add(tent, new CylinderGeometry(1.25, 1.25, 2.4, 3), mat('#e0662b'), 0, 0.62, 0);
   body.rotation.set(-Math.PI / 2, 0, 0);
-  const door = add(tent, new CylinderGeometry(0.7, 0.7, 0.06, 3), mat('#3b2318'), 0, 0.35, 1.22);
+  const inside = new MeshLambertMaterial({ color: '#3b2318', emissive: '#ffb257', emissiveIntensity: 0 });
+  afterDark.push((n) => { inside.emissiveIntensity = n * 0.85; });
+  const door = add(tent, new CylinderGeometry(0.7, 0.7, 0.06, 3), inside, 0, 0.35, 1.22);
   door.rotation.set(-Math.PI / 2, 0, 0);
   tent.position.set(-2.4, 0, -0.6);
   tent.rotation.y = 0.55;
@@ -74,6 +110,7 @@ export function camp() {
   const light = new PointLight('#ff9a40', 9, 9);
   light.position.y = 0.8;
   fire.add(light);
+  lamp(fire, '#ff9a40', 3.6, 0.5, 0, 0.55, 0);
   fire.position.set(0.5, 0, 1.1);
   g.add(fire);
 
@@ -84,12 +121,13 @@ export function camp() {
   seat.rotation.y = CHAIR.turn;
   g.add(seat);
   add(g, cyl(0.05, 3.2, 5), mat('#6b4a2f'), 2.9, 1.6, -1.8);
-  const flag = add(g, new PlaneGeometry(1.1, 0.7), new MeshBasicMaterial({ color: '#d8451f', side: DoubleSide }), 3.47, 2.8, -1.8);
+  const flag = add(g, new PlaneGeometry(1.1, 0.7), new MeshLambertMaterial({ color: '#d8451f', emissive: '#4a1206', side: DoubleSide }), 3.47, 2.8, -1.8);
   return {
     group: g,
-    tick(t: number) {
+    tick(t: number, night: number) {
       flame.scale.set(1 + Math.sin(t * 11) * 0.08, 1 + Math.sin(t * 8.3) * 0.16 + Math.sin(t * 17) * 0.07, 1);
-      light.intensity = 9 + Math.sin(t * 9) * 1.6;
+      light.intensity = (9 + Math.sin(t * 9) * 1.6) * (1 + night * 1.6);
+      light.distance = 9 + night * 5;
       flag.rotation.y = Math.sin(t * 2.4) * 0.22;
     },
   };
@@ -131,6 +169,7 @@ export function stall(title: string, kind: string, color: string) {
   add(g, box(3.2, 0.14, 0.7), mat('#9a6b43'), 0, 0.62, 0.5);
   for (const x of [-1.4, 1.4]) add(g, box(0.14, 0.7, 0.14), mat('#7a5334'), x, 0.35, 0.5);
   add(g, box(0.24, 0.32, 0.24), glow('#ffd884'), 1.4, 0.86, 0.55);
+  lamp(g, '#ffcf70', 2.6, 0.75, 1.4, 0.9, 0.75);
   add(g, box(0.45, 0.26, 0.4), mat('#5d7f9c'), -1.3, 0.82, 0.5);
   return g;
 }
@@ -186,6 +225,7 @@ export function car() {
     hub.rotation.x = Math.PI / 2;
   }
   const lamps = [-0.45, 0.45].map((z) => add(g, box(0.08, 0.2, 0.28), new MeshBasicMaterial({ color: '#ffe9a8' }), 1.48, 0.78, z));
+  for (const z of [-0.45, 0.45]) lamp(g, '#fff0b8', 1.5, 0.85, 1.62, 0.78, z);
   return { group: g, lamps };
 }
 
@@ -210,10 +250,13 @@ export function balloon() {
   }
   geo.setAttribute('color', new BufferAttribute(colors, 3));
   geo.computeVertexNormals();
-  add(g, geo, new MeshLambertMaterial({ vertexColors: true, flatShading: true }), 0, 4.7, 0);
+  const skin = new MeshLambertMaterial({ vertexColors: true, flatShading: true, emissive: '#ff8a3a', emissiveIntensity: 0 });
+  afterDark.push((n) => { skin.emissiveIntensity = n * 0.14; }); // lit by its own flame
+  add(g, geo, skin, 0, 4.7, 0);
   add(g, box(0.95, 0.7, 0.95), mat('#8a5a35'), 0, 0.55, 0);
   for (const x of [-0.42, 0.42]) for (const z of [-0.42, 0.42]) add(g, cyl(0.025, 1.35, 4), mat('#4a3a2c'), x, 1.5, z);
   add(g, new ConeGeometry(0.18, 0.45, 6), glow('#ffb03a'), 0, 1.85, 0);
+  lamp(g, '#ff9a30', 3, 0.7, 0, 2, 0);
   return g;
 }
 

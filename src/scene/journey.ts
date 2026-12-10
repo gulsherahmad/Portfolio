@@ -56,6 +56,8 @@ export function journey() {
     let ride: { r: number } | null = null; // the balloon flight, 0 to 1
     let flight: gsap.core.Tween | null = null;
     let current = -1;
+    const dark = () => (document.documentElement.classList.contains('night') ? 1 : 0);
+    let night = dark();
 
     const openContact = () => {
       if (dialog.open) return;
@@ -113,11 +115,14 @@ export function journey() {
         world = w;
         measure();
         u = place(scrollY);
+        night = dark();
         tick = (time) => {
+          night += (dark() - night) * 0.05; // dusk takes about a second
+          if (Math.abs(dark() - night) < 0.004) night = dark();
           const target = ride ? u : place(scrollY);
           u += (target - u) * 0.14;
           if (Math.abs(target - u) < 0.0005) u = target;
-          w.frame(time, u, ride ? ride.r : null);
+          w.frame(time, u, ride ? ride.r : null, night);
           host.style.setProperty('--sky-a', `#${w.sky[0].getHexString()}`);
           host.style.setProperty('--sky-b', `#${w.sky[1].getHexString()}`);
           markers(Math.round(u));

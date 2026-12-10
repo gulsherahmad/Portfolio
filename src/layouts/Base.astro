@@ -45,6 +45,30 @@ const jsonLd = {
         sessionStorage.setItem('proofed', '1');
       } catch (e) {}
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+
+      // Night mode: the `night` class on <html> is the one switch that styles and the 3D view both read.
+      (function () {
+        var root = document.documentElement, fade, on = false;
+        try { on = localStorage.getItem('night') === '1'; } catch (e) {}
+        function apply() {
+          root.classList.toggle('night', on);
+          var tint = document.querySelector('meta[name="theme-color"]');
+          if (tint) tint.content = on ? '#060b20' : '#8fbfe3';
+          document.querySelectorAll('[data-mode]').forEach(function (b) { b.setAttribute('aria-pressed', String(on)); });
+        }
+        apply();
+        document.addEventListener('DOMContentLoaded', apply);
+        document.addEventListener('astro:after-swap', apply); // a page change resets <html> and the header
+        document.addEventListener('click', function (e) {
+          if (!e.target.closest('[data-mode]')) return;
+          on = !on;
+          try { localStorage.setItem('night', on ? '1' : '0'); } catch (err) {}
+          clearTimeout(fade);
+          root.classList.add('fading');
+          fade = setTimeout(function () { root.classList.remove('fading'); }, 1000);
+          apply();
+        });
+      })();
     </script>
     <ClientRouter fallback="swap" />
   </head>
@@ -57,11 +81,17 @@ const jsonLd = {
     {loader && <Loader />}
     <header class="top">
       <a class="brand" href={to('/')}>{site.name}</a>
-      <nav aria-label="Main">
-        <a class="navlink" href={to('/#work')} aria-current={section === 'work' ? 'page' : undefined}>Work</a>
-        <a class="navlink" href={to('/about/')} aria-current={section === 'about' ? 'page' : undefined}>About</a>
-        <a class="navlink" href="#contact">Contact</a>
-      </nav>
+      <div class="top__end">
+        <nav aria-label="Main">
+          <a class="navlink" href={to('/#work')} aria-current={section === 'work' ? 'page' : undefined}>Work</a>
+          <a class="navlink" href={to('/about/')} aria-current={section === 'about' ? 'page' : undefined}>About</a>
+          <a class="navlink" href="#contact">Contact</a>
+        </nav>
+        <button class="mode" type="button" data-mode aria-pressed="false" aria-label="Night mode" title="Night mode">
+          <svg class="mode__moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 14.8A9 9 0 0 1 9.2 3.4 9 9 0 1 0 20.6 14.8Z" fill="currentColor" /></svg>
+          <svg class="mode__sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor" /><path d="M12 1.8v2.8M12 19.4v2.8M1.8 12h2.8M19.4 12h2.8M4.8 4.8l2 2M17.2 17.2l2 2M19.2 4.8l-2 2M6.8 17.2l-2 2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+        </button>
+      </div>
     </header>
     <main id="main" tabindex="-1">
       <slot />

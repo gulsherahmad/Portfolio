@@ -8,6 +8,10 @@ projects show up. At the bottom, a car opens contact and a balloon takes the vis
 At the summit the hiker sits in a camp chair by the fire, and stands up as the visitor scrolls.
 The balloon takes them straight up over the mountain, sets them down, and they walk back to the chair.
 
+## Night
+A moon button, top right, switches to night: stars, a moon, shooting stars, fireflies, a lit tent,
+campfire, lanterns, headlights and balloon. Day is the default; the choice is remembered on that device.
+
 ## Assumptions
 - Models are low-poly and built in code (src/scene/). Nothing is downloaded.
 - "Stops / inserts / wallshops" are read as trailside stalls with a board, plus a panel with the project.

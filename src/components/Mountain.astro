@@ -2,7 +2,14 @@
 // The still picture used when the 3D view is off: reduced motion, no WebGL, or no script.
 interface Props { variant: 'summit' | 'base' }
 const { variant } = Astro.props;
+// Scattered the same way every build.
+const rand = (n: number) => { const v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v); };
+const stars = Array.from({ length: 90 }, (_, i) => ({ x: Math.round(rand(i + 1) * 1200), y: Math.round(rand(i + 101) * 430), r: 1 + Math.round(rand(i + 201) * 15) / 10 }));
 ---
+<svg class="still still__stars" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  {stars.map((s) => <circle cx={s.x} cy={s.y} r={s.r} fill="#f4f6ff" />)}
+  <circle cx={variant === 'summit' ? 700 : 560} cy="170" r="36" fill="#f4f1de" />
+</svg>
 <svg class="still" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   {variant === 'summit' ? (
     <>
