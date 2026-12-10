@@ -247,7 +247,7 @@ export function createWorld(host: HTMLElement, stops: Stop[]) {
 
   // The summit: where the chair is, and where the balloon sets down to let the hiker out.
   const chairAt = new Vector3(CHAIR.x, PEAK + 0.02, CHAIR.z);
-  const LAND = new Vector3(handheld ? 3.2 : 3.9, PEAK - 0.2, 4.3); // phones are narrow
+  const LAND = new Vector3(handheld || innerWidth / innerHeight < 1.45 ? 3.2 : 3.9, PEAK - 0.2, 4.3); // closer in on narrow screens
   const stepOut = new Vector3(LAND.x, PEAK + 0.02, LAND.z).lerp(chairAt, 0.4);
   const head = trailPoint(0);
   const trailHead = new Vector3(head.x + head.nx * 0.35, PEAK + 0.02, head.z + head.nz * 0.35);
